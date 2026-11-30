@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-11-30
+
+### Fixed
+
+- **Selecting a program or changing a program option no longer starts the appliance.** Since 0.9.0, the program select and the option selects and numbers (temperature, spin speed, rinses, delay…) sent the start command as soon as they changed, so a washing machine could start on its own. They only prepare the next start again; the appliance starts with the start button or the `hon.start_program` action.
+- Number entities of appliance settings send the settings command again, not the start command.
+
 ## [0.9.5] - 2026-10-29
 
 ### Fixed
