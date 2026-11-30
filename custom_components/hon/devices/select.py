@@ -72,11 +72,13 @@ class HonSelect(HonBaseEntity, SelectEntity):
             await self.coordinator.async_request_refresh()
             return
 
+        # Program parameters only prepare the next start: sending startProgram
+        # here would start the appliance. The start button or the
+        # hon.start_program action sends it.
         if parameter_name == "program":
-            command = self._device.start_command(program=option)
+            self._device.start_command(program=option)
         else:
-            command = self._device.start_command(parameters={parameter_name: option})
-        await command.send()
+            self._device.start_command(parameters={parameter_name: option})
         self.coordinator.async_set_updated_data({})
 
     @callback

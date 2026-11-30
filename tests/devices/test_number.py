@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.components.number import NumberEntityDescription
 
@@ -78,14 +78,37 @@ def test_hon_number_no_setting(coordinator, appliance, make_device) -> None:
 
 
 async def test_hon_number_set_native_value(coordinator, appliance, make_device) -> None:
-    """async_set_native_value sends the new value through start_command."""
+    """A settings value is sent through the settings command, not startProgram."""
     device = make_device({})
     device.settings = {"settings.tempLevel": make_setting()}
+    device.start_command = MagicMock()
     coordinator._device = device
-    coordinator.async_set_updated_data = MagicMock()
+    coordinator.async_request_refresh = AsyncMock()
     entity = HonNumber(None, coordinator, appliance, make_description())
 
     await entity.async_set_native_value(45)
+    device._last_command.send.assert_awaited_once()
+    device.start_command.assert_not_called()
+    coordinator.async_request_refresh.assert_awaited_once()
+
+
+async def test_hon_number_set_program_value_does_not_start(
+    coordinator, appliance, make_device
+) -> None:
+    """A program parameter only prepares the next start: it sends nothing."""
+    device = make_device({})
+    device.settings = {"startProgram.rinseIterations": make_setting()}
+    coordinator._device = device
+    coordinator.async_set_updated_data = MagicMock()
+    entity = HonNumber(
+        None,
+        coordinator,
+        appliance,
+        make_description(key="startProgram.rinseIterations"),
+    )
+
+    await entity.async_set_native_value(2)
+    device._last_command.send.assert_not_awaited()
     coordinator.async_set_updated_data.assert_called_once_with({})
 
 

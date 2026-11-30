@@ -99,8 +99,14 @@ class HonNumber(HonBaseNumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         """Set the native value."""
         command_name, parameter_name = self.entity_description.key.split(".", 1)
-        command = self._device.start_command(parameters={parameter_name: value})
-        await command.send()
+        if command_name == "settings":
+            command = self._device.settings_command({parameter_name: value})
+            await command.send()
+            await self.coordinator.async_request_refresh()
+            return
+
+        # Only prepares the next start, see HonSelect.async_select_option.
+        self._device.start_command(parameters={parameter_name: value})
         self.coordinator.async_set_updated_data({})
 
     @callback
