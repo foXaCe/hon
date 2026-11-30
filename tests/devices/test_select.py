@@ -74,13 +74,14 @@ async def test_hon_select_select_option_settings(
     entity = HonSelect(None, coordinator, appliance, make_description())
 
     await entity.async_select_option("2")
+    device._last_command.send.assert_awaited_once()
     coordinator.async_request_refresh.assert_awaited_once()
 
 
 async def test_hon_select_select_option_start_program(
     coordinator, appliance, make_device
 ) -> None:
-    """Selecting a program option uses start_command."""
+    """Selecting a program only prepares the next start: it sends nothing."""
     coordinator._device = make_device({})
     coordinator.async_set_updated_data = MagicMock()
     entity = HonSelect(
@@ -88,13 +89,14 @@ async def test_hon_select_select_option_start_program(
     )
 
     await entity.async_select_option("cotton")
+    coordinator._device._last_command.send.assert_not_awaited()
     coordinator.async_set_updated_data.assert_called_once_with({})
 
 
 async def test_hon_select_select_option_start_parameter(
     coordinator, appliance, make_device
 ) -> None:
-    """Selecting a non-program parameter uses start_command too."""
+    """Selecting a program parameter only prepares the next start too."""
     coordinator._device = make_device({})
     coordinator.async_set_updated_data = MagicMock()
     entity = HonSelect(
@@ -102,6 +104,7 @@ async def test_hon_select_select_option_start_parameter(
     )
 
     await entity.async_select_option("1")
+    coordinator._device._last_command.send.assert_not_awaited()
     coordinator.async_set_updated_data.assert_called_once_with({})
 
 
