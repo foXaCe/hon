@@ -51,6 +51,8 @@ jobs:
           # version sans cet epinglage.
           # Meme raison pour orjson 3.11.9 (pas de version corrigee) et pillow
           # 12.3.0 (fixe en 13.0.0), epingles par homeassistant.
+          # CVE-2026-137940 (pillow) : aucune version corrigee a ce jour, 13.0.0
+          # incluse. A retirer des qu'un correctif sort.
           for r in requirements_dev.txt requirements_test.txt requirements.txt; do
             if [ -f "$r" ]; then
               pip-audit --requirement "$r" --strict \
@@ -71,6 +73,7 @@ jobs:
                 --ignore-vuln PYSEC-2026-4151 \
                 --ignore-vuln PYSEC-2026-4152 \
                 --ignore-vuln CVE-2026-102275 \
+                --ignore-vuln CVE-2026-137940 \
                 --ignore-vuln PYSEC-2026-4403 \
                 --ignore-vuln PYSEC-2026-4405 \
                 --ignore-vuln PYSEC-2026-4406 \
